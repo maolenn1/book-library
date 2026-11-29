@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图书库 · Bookshelf</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+:root{
+  --bg:#f4f1e8; --card:#fffdf8; --ink:#30302c; --muted:#8b8677;
+  --primary:#177e6b; --primary-d:#105c4e; --accent:#e09a3e; --danger:#c14435;
+  --line:#e8e2d2; --radius:14px; --shadow:0 2px 12px rgba(80,60,20,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit}
+header{background:linear-gradient(135deg,#14685a,#1a8a76);color:#fff;box-shadow:var(--shadow)}
+.header-inner{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;letter-spacing:1px}
+.logo .sub{font-size:12px;opacity:.7;font-weight:400;margin-left:8px;letter-spacing:2px}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;transition:.15s;background:#e8e2d2;color:var(--ink);white-space:nowrap}
+.btn:hover{filter:brightness(.95)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#fff;color:var(--primary-d);font-weight:600}
+.btn-accent{background:var(--accent);color:#fff;font-weight:600}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-ghost{background:transparent;font-size:18px;padding:6px 10px}
+.btn.block{width:100%;padding:12px;font-size:15px;margin-top:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px 40px}
+.stats{display:flex;gap:14px;margin:18px 0;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 22px;display:flex;flex-direction:column;align-items:center;min-width:120px;box-shadow:var(--shadow)}
+.stat .num{font-size:24px;font-weight:800;color:var(--primary)}
+.stat .label{font-size:12px;color:var(--muted);margin-top:2px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search-box{flex:1;min-width:220px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;box-shadow:var(--shadow)}
+.search-box input{flex:1;border:none;outline:none;padding:10px 8px;background:transparent;font-size:14px;color:var(--ink)}
+#selSort{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:14px;color:var(--ink);cursor:pointer}
+.storage-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.storage-status{font-size:12px;color:var(--muted);margin-right:auto;display:flex;align-items:center;gap:6px}
+.storage-status b{color:var(--primary);font-weight:700}
+.storage-status.warn b{color:var(--accent)}
+.btn-mini{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;color:#555;transition:.12s}
+.btn-mini:hover{border-color:var(--primary);color:var(--primary)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.tab .cnt{opacity:.7;font-size:12px;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.18s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(80,60,20,.14)}
+.cover{position:relative;aspect-ratio:3/4;background:linear-gradient(160deg,#efe8d8,#e3d9c2);overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;color:#c8b98f}
+.cat-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
+.out-badge{position:absolute;top:8px;right:8px;background:var(--danger);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
+.card-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-weight:700;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.author{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{opacity:.6}
+.stock-row{display:flex;align-items:center;gap:10px;margin:2px 0}
+.sbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#f6f2e6;cursor:pointer;font-size:15px;line-height:1;color:var(--ink);transition:.12s}
+.sbtn:hover{border-color:var(--primary);color:var(--primary)}
+.stock-num{font-weight:800;font-size:16px;min-width:24px;text-align:center}
+.card.out .stock-num{color:var(--danger)}
+.note{font-size:12px;color:#7a7464;background:#f7f3e8;border-radius:8px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.actions{display:flex;gap:6px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;color:#555;transition:.12s}
+.mini:hover{border-color:var(--primary);color:var(--primary)}
+.mini.danger:hover{border-color:var(--danger);color:var(--danger)}
+.time{font-size:11px;color:#b3ac97}
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
+.empty-icon{font-size:64px}
+.empty-title{font-size:20px;font-weight:700;color:var(--ink);margin:12px 0 6px}
+.empty-sub{font-size:14px;margin-bottom:22px}
+.empty-btns{display:flex;gap:12px;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(30,30,20,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal.show{display:flex}
+.modal-panel{background:#fffdf8;border-radius:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 26px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal-panel.wide{max-width:920px}
+.modal-panel.small{max-width:380px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h2{font-size:19px}
+.x{border:none;background:#eee8d8;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px;color:#777;transition:.15s;flex-shrink:0}
+.x:hover{background:var(--danger);color:#fff}
+.form label{display:block;font-size:13px;font-weight:600;color:#66604f;margin:12px 0 5px}
+.form input,.form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;background:#fff;color:var(--ink);font-family:inherit;transition:.15s}
+.form input:focus,.form textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(23,126,107,.12)}
+.form textarea{resize:vertical}
+.form input[readonly]{background:#f3efe2;color:#8a8578}
+.req{color:var(--danger);font-style:normal}
+.cover-preview{margin-top:8px;border:1px dashed var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center;background:#faf7ee;min-height:110px}
+.cover-preview img{max-height:120px;max-width:100%;border-radius:8px;box-shadow:var(--shadow)}
+.empty-hint{color:#b3ac97;font-size:12px}
+.cover-upload{position:relative;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;background:#faf7ee;cursor:pointer;transition:.15s}
+.cover-upload:hover{border-color:var(--primary)}
+.cover-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-hint{color:#9b9480;font-size:13px}
+.cover-preview.big{border:none;background:none;padding:0;min-height:60px}
+.cover-preview.big img{max-height:190px}
+.scan-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.video-wrap{position:relative;border-radius:14px;overflow:hidden;background:#1c1c1c;aspect-ratio:4/3}
+.video-wrap video{width:100%;height:100%;object-fit:cover}
+.scan-line{position:absolute;left:8%;right:8%;height:2px;top:50%;background:linear-gradient(90deg,transparent,#ff4d4d 30%,#ff4d4d 70%,transparent);box-shadow:0 0 12px 2px rgba(255,60,60,.7);animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:18%}50%{top:82%}}
+.video-hint{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:12px;text-align:center}
+.scan-status{margin-top:10px;font-size:13px;color:#5f5949;background:#f6f1e2;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:38px}
+.confirm-text{color:#555;font-size:14px;line-height:1.6;margin-bottom:18px;word-break:break-all}
+.btn-row{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:rgba(30,40,36,.92);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:rgba(150,45,35,.95)}
+@media (max-width:800px){.scan-layout{grid-template-columns:1fr}.video-wrap{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">📚 我的图书库<span class="sub">Bookshelf</span></div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="btnSound" title="提示音开关">🔊</button>
+      <button class="btn btn-primary" id="btnScan">📷 扫码入库</button>
+      <button class="btn btn-accent" id="btnAdd">＋ 手动入库</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stats">
+    <div class="stat"><span class="num" id="stTotal">0</span><span class="label">藏书（种）</span></div>
+    <div class="stat"><span class="num" id="stCats">0</span><span class="label">类别数</span></div>
+    <div class="stat"><span class="num" id="stStock">0</span><span class="label">库存合计</span></div>
+  </section>
+  <section class="storage-bar">
+    <span class="storage-status" id="storageStatus">💾 本地保存</span>
+    <button class="btn-mini" id="btnBindData" title="连接 U 盘上的 books.json，之后数据自动跟着文件走">💽 连接数据文件</button>
+    <button class="btn-mini" id="btnExport" title="把全部数据导出成 books.json">⬇️ 导出</button>
+    <button class="btn-mini" id="btnImport" title="从 books.json 导入数据">⬆️ 导入</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </section>
+  <section class="toolbar">
+    <div class="search-box"><span>🔍</span><input id="txtSearch" placeholder="搜索书名 / 作者 / 条码 / 备注…"></div>
+    <select id="selSort">
+      <option value="time">🕐 最近入库</option>
+      <option value="name">🔤 按书名</option>
+      <option value="stock">📦 按库存</option>
+    </select>
+  </section>
+  <div class="tabs" id="catTabs"></div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<!-- 扫码入库 -->
+<div class="modal" id="scanModal">
+  <div class="modal-panel wide">
+    <div class="modal-head"><h2>📷 扫码入库</h2><button class="x" data-close>✕</button></div>
+    <div class="scan-layout">
+      <div class="scan-side">
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="scan-line"></div>
+          <div class="video-hint">提示：光线充足、条码尽量占满画面；笔记本摄像头请靠近条码</div>
+        </div>
+        <div class="scan-status" id="scanStatus">正在启动摄像头…</div>
+      </div>
+      <div class="scan-side">
+        <div class="form">
+          <label>条码</label><input id="fBarcode" readonly placeholder="识别后自动显示">
+          <label>书名 <i class="req">*</i></label><input id="fName" placeholder="自动查询，或手动填写">
+          <label>作者</label><input id="fAuthor" placeholder="自动查询，或手动填写">
+          <label>类别</label><input id="fCat" list="catList" value="其他">
+          <label>库存量</label><input type="number" id="fStock" min="0" value="1">
+          <label>备注</label><textarea id="fNote" rows="2" placeholder="选填"></textarea>
+          <div class="cover-preview"><img id="fCoverImg" hidden alt="封面"><span class="empty-hint" id="coverEmpty">暂无封面 · 识别条码时会自动抓拍画面</span></div>
+          <button class="btn btn-ghost" id="btnRecapture" style="margin-top:8px;font-size:12px">📸 用当前画面替换封面</button>
+          <button class="btn btn-primary block" id="btnSaveScan">✅ 确认入库</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 手动入库 / 编辑 -->
+<div class="modal" id="editModal">
+  <div class="modal-panel">
+    <div class="modal-head"><h2 id="editTitle">手动入库</h2><button class="x" data-close>✕</button></div>
+    <div class="form">
+      <label>封面图片 <i class="req">*</i></label>
+      <div class="cover-upload">
+        <input type="file" id="eCoverFile" accept="image/*" capture="environment">
+        <div class="cover-preview big">
+          <img id="eCoverImg" hidden alt="封面预览">
+          <div class="upload-hint" id="uploadHint">🖼 点击选择图片（手机端可直接拍摄）</div>
+        </div>
+      </div>
+      <label>书名 <i class="req">*</i></label><input id="eName" placeholder="请输入书名">
+      <label>作者</label><input id="eAuthor" placeholder="选填">
+      <label>类别</label><input id="eCat" list="catList" value="其他">
+      <label>条码 / ISBN</label><input id="eBarcode" placeholder="选填">
+      <label>库存量</label><input type="number" id="eStock" min="0" value="1">
+      <label>备注</label><textarea id="eNote" rows="3" placeholder="选填，如存放位置"></textarea>
+      <button class="btn btn-primary block" id="btnSaveEdit">💾 确认入库</button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="modal" id="confirmModal">
+  <div class="modal-panel small">
+    <div class="modal-head"><h2>🗑️ 删除确认</h2><button class="x" data-close>✕</button></div>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="btn-row">
+      <button class="btn" data-close>取消</button>
+      <button class="btn btn-danger" id="btnConfirmDel">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="catList"></datalist>
+<div class="toast" id="toast"></div>
+
+<script src="zxing.min.js"></script>
+<script>
+'use strict';
+/* ============ 基础工具 ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'b' + Date.now() + Math.random().toString(36).slice(2));
+
+/* ============ 数据存取 ============ */
+const DB_KEY = 'booklib.books.v1';
+const SOUND_KEY = 'booklib.sound.v1';
+const HANDLE_KEY = 'booklib.handle.v1';
+let books = [];
+try { books = JSON.parse(localStorage.getItem(DB_KEY)) || []; } catch(e) { books = []; }
+let fileHandle = null;          // 已绑定的数据文件（如 U 盘上的 books.json）
+let persistMode = 'local';      // 'local' 本地 | 'file' 数据文件直存
+const save = () => {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(books)); } catch(e) { toast('存储空间不足：封面过大，请换更小的图片','err'); }
+  if (persistMode === 'file' && fileHandle) saveToFile();
+};
+let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
+
+/* ============ U盘数据文件（File System Access + IndexedDB） ============ */
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('booklib.fs', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(key){ try { const db = await idb(); return await new Promise(res => { const t = db.transaction('kv').objectStore('kv').get(key); t.onsuccess = () => res(t.result); t.onerror = () => res(undefined); }); } catch(e){ return undefined; } }
+async function idbSet(key, val){ try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction('kv','readwrite').objectStore('kv').put(val, key); t.onsuccess = () => res(); t.onerror = () => rej(t.error); }); } catch(e){} }
+async function saveToFile(){
+  try {
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify({ app:'booklib', version:1, savedAt:new Date().toISOString(), books }, null, 2));
+    await w.close();
+  } catch(e) { toast('⚠️ 写入数据文件失败，请确认 U 盘已插入','err'); }
+}
+function updateStorageUI(){
+  const el = $('#storageStatus');
+  if (!el) return;
+  el.classList.remove('warn');
+  if (persistMode === 'file') el.innerHTML = '💽 <b>U盘直存</b> · ' + esc(fileHandle ? fileHandle.name : 'books.json');
+  else el.innerHTML = '💾 <b>本地保存</b> · 换电脑请导出或连接数据文件';
+}
+async function bindDataFile(){
+  if (!window.showSaveFilePicker) { beepError(); toast('此浏览器不支持直存，请用「⬇️ 导出 / ⬆️ 导入」','err'); return; }
+  try {
+    let h = await idbGet(HANDLE_KEY);
+    if (h) {
+      const p = await h.requestPermission({ mode: 'readwrite' });
+      if (p !== 'granted') { toast('未获得文件权限，已取消','err'); return; }
+    } else {
+      h = await showSaveFilePicker({ suggestedName: 'books.json', types: [{ description: '图书库数据', accept: { 'application/json': ['.json'] } }] });
+      await idbSet(HANDLE_KEY, h);
+    }
+    // 数据文件优先：里面已有有效数据就先读进来（换电脑场景）
+    let loaded = false;
+    try {
+      const f = await h.getFile();
+      const d = JSON.parse(await f.text());
+      if (d && Array.isArray(d.books)) { books = d.books; loaded = true; }
+    } catch(e){}
+    fileHandle = h; persistMode = 'file';
+    localStorage.setItem(DB_KEY, JSON.stringify(books));
+    await saveToFile();          // 保证文件存在且内容最新
+    renderAll(); updateStorageUI();
+    beepSuccess(); toast('✅ 已连接数据文件' + (loaded ? '，读入 ' + books.length + ' 本书' : '，数据将跟着文件走'));
+  } catch(e){ if (!(e && e.name === 'AbortError')) { beepError(); toast('连接失败，请重试','err'); } }
+}
+async function autoBind(){
+  if (!window.showSaveFilePicker) return;
+  try {
+    const h = await idbGet(HANDLE_KEY);
+    if (!h) return;
+    if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') {
+      try {
+        const f = await h.getFile();
+        const d = JSON.parse(await f.text());
+        if (d && Array.isArray(d.books)) { books = d.books; localStorage.setItem(DB_KEY, JSON.stringify(books)); }
+        fileHandle = h; persistMode = 'file';
+      } catch(e){}
+      updateStorageUI();
+    } else {
+      const el = $('#storageStatus');
+      el.classList.add('warn');
+      el.innerHTML = '🔗 <b>检测到数据文件</b> · 点「💽 连接数据文件」恢复';
+    }
+  } catch(e){}
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify({ app:'booklib', version:1, savedAt:new Date().toISOString(), books }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'books.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  beepSuccess(); toast('⬇️ 已导出 books.json（' + books.length + ' 本书）');
+}
+$('#fileImport').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.books)) throw new Error('bad');
+    books = d.books; save(); renderAll(); updateStorageUI();
+    beepSuccess(); toast('✅ 已导入 ' + books.length + ' 本书');
+  } catch(err){ beepError(); toast('导入失败：不是有效的图书库数据文件','err'); }
+  e.target.value = '';
+});
+
+/* ============ 提示音（Web Audio 合成） ============ */
+let actx = null;
+function ensureAudio(){
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
+function tone(freq, delay, dur, type, vol){
+  if (!soundOn) return;
+  ensureAudio(); if (!actx) return;
+  const t0 = actx.currentTime + delay;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol || 0.22, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const beepSuccess = () => { tone(880, 0, 0.16); tone(1174.66, 0.12, 0.24); };   // 入库成功：上行双音
+const beepScan    = () => tone(1400, 0, 0.07, 'square', 0.08);                    // 识别到条码
+const beepError   = () => { tone(220, 0, 0.18, 'sawtooth', 0.12); tone(180, 0.16, 0.22, 'sawtooth', 0.12); };
+const beepDel     = () => { tone(520, 0, 0.14); tone(330, 0.12, 0.3, 'triangle', 0.18); };
+
+/* ============ 提示条 ============ */
+let toastTimer = null;
+function toast(msg, type){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'err' ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+/* ============ 类别 ============ */
+const CAT_LIST = ['文学','科学','历史','计算机','艺术','经济管理','教育','童书','生活','其他'];
+const CAT_KEYWORDS = [
+  ['计算机', ['computer','programming','software','internet','network','人工智能','编程','代码','计算','it ']],
+  ['文学', ['fiction','novel','poetry','literature','小说','诗歌','散文','文学','戏剧']],
+  ['历史', ['history','biograph','历史','传记','考古']],
+  ['科学', ['science','physics','chemistry','biology','mathematics','医学','medicine','物理','化学','生物','数学','天文','科学']],
+  ['艺术', ['art','music','design','painting','艺术','音乐','绘画','设计','摄影','书法']],
+  ['经济管理', ['business','economic','management','finance','marketing','经济','管理','金融','商业','营销']],
+  ['教育', ['education','language','grammar','考试','教材','教育','英语','外语','语言']],
+  ['童书', ['juvenile','children','fairy','童话','儿童','绘本','少儿','故事书']],
+  ['生活', ['cooking','travel','health','sport','生活','烹饪','旅行','健康','体育','健身']]
+];
+function guessCategory(d){
+  const parts = [d.title, d.subtitle, ...((d.subjects||[]).map(s=>s.name)), ...((d.subject_places||[]).map(s=>s.name))];
+  const text = parts.filter(Boolean).join(' ').toLowerCase();
+  for (const [cat, kws] of CAT_KEYWORDS) if (kws.some(k => text.includes(k))) return cat;
+  return '其他';
+}
+
+/* ============ ISBN 提取与联网查询（OpenLibrary） ============ */
+function extractIsbn(code){
+  const d = String(code || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  if (/^\d{13}$/.test(d) && (d.startsWith('978') || d.startsWith('979'))) return d;
+  if (/^\d{9}[\dX]$/.test(d)) return d;
+  return null;
+}
+async function lookupIsbn(code){
+  const isbn = extractIsbn(code);
+  if (!isbn) return { isbn: null, info: null };
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const res = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data', { signal: ctl.signal });
+    clearTimeout(t);
+    if (!res.ok) return { isbn, info: null };
+    const data = await res.json();
+    const d = data['ISBN:' + isbn];
+    if (!d) return { isbn, info: null };
+    return { isbn, info: {
+      name: d.title || '',
+      author: (d.authors || []).map(a => a.name).join('、'),
+      cover: d.cover ? (d.cover.large || d.cover.medium) : null,
+      category: guessCategory(d)
+    }};
+  } catch(e) { return { isbn, info: null }; }
+}
+
+/* ============ 渲染 ============ */
+const filter = { q:'', cat:'all', sort:'time' };
+function catCounts(){
+  const m = {};
+  books.forEach(b => { const c = b.category || '其他'; m[c] = (m[c] || 0) + 1; });
+  return m;
+}
+function renderStats(){
+  $('#stTotal').textContent = books.length;
+  $('#stCats').textContent = Object.keys(catCounts()).length;
+  $('#stStock').textContent = books.reduce((s,b) => s + (b.stock || 0), 0);
+}
+function renderTabs(){
+  const counts = catCounts();
+  const cats = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
+  let html = '<button class="tab' + (filter.cat === 'all' ? ' active' : '') + '" data-cat="all">全部<span class="cnt">' + books.length + '</span></button>';
+  for (const c of cats) html += '<button class="tab' + (filter.cat === c ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '<span class="cnt">' + counts[c] + '</span></button>';
+  $('#catTabs').innerHTML = html;
+}
+function refreshDatalist(){
+  const existing = books.map(b => b.category).filter(Boolean);
+  const all = Array.from(new Set([...CAT_LIST, ...existing]));
+  $('#catList').innerHTML = all.map(c => '<option value="' + esc(c) + '"></option>').join('');
+}
+function filtered(){
+  const q = filter.q.trim().toLowerCase();
+  let list = books.slice();
+  if (filter.cat !== 'all') list = list.filter(b => (b.category || '其他') === filter.cat);
+  if (q) list = list.filter(b => [b.name, b.author, b.note, b.barcode, b.isbn].some(v => String(v || '').toLowerCase().includes(q)));
+  if (filter.sort === 'name') list.sort((a,b) => String(a.name).localeCompare(String(b.name), 'zh-Hans-CN'));
+  else if (filter.sort === 'stock') list.sort((a,b) => (b.stock || 0) - (a.stock || 0));
+  else list.sort((a,b) => (b.addedAt || 0) - (a.addedAt || 0));
+  return list;
+}
+function cardHTML(b){
+  const out = (b.stock || 0) <= 0;
+  const cover = (b.cover && (b.cover.indexOf('data:') === 0 || b.cover.indexOf('http') === 0))
+    ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy">'
+    : '<div class="cover-ph">' + esc((b.name || '书').slice(0,1)) + '</div>';
+  const author = b.author ? esc(b.author) : '<span class="dim">未知作者</span>';
+  const note = b.note ? '<div class="note" title="' + esc(b.note) + '">📝 ' + esc(b.note) + '</div>' : '';
+  const time = new Date(b.addedAt || Date.now()).toLocaleDateString('zh-CN');
+  return '<div class="card' + (out ? ' out' : '') + '" data-id="' + esc(b.id) + '">' +
+    '<div class="cover">' + cover +
+      '<span class="cat-badge">' + esc(b.category || '其他') + '</span>' +
+      (out ? '<span class="out-badge">缺货</span>' : '') +
+    '</div>' +
+    '<div class="card-body">' +
+      '<div class="title" title="' + esc(b.name) + '">' + esc(b.name) + '</div>' +
+      '<div class="author">' + author + '</div>' +
+      '<div class="stock-row">' +
+        '<button class="sbtn" data-act="dec" title="库存 -1">−</button>' +
+        '<span class="stock-num">' + (b.stock || 0) + '</span>' +
+        '<button class="sbtn" data-act="inc" title="库存 +1">＋</button>' +
+      '</div>' + note +
+      '<div class="card-foot">' +
+        '<div class="actions">' +
+          '<button class="mini" data-act="edit">✏️ 编辑</button>' +
+          '<button class="mini danger" data-act="del">🗑 删除</button>' +
+        '</div>' +
+        '<div class="time">' + time + '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+const emptyHTML = '<div class="empty">' +
+  '<div class="empty-icon">📚</div>' +
+  '<div class="empty-title">书架空空如也</div>' +
+  '<div class="empty-sub">用摄像头扫描条码，或手动录入你的第一本书吧</div>' +
+  '<div class="empty-btns">' +
+    '<button class="btn btn-primary" id="emptyScan">📷 扫码入库</button>' +
+    '<button class="btn btn-accent" id="emptyAdd">＋ 手动入库</button>' +
+  '</div>' +
+'</div>';
+function renderGrid(){
+  const list = filtered();
+  if (!list.length){
+    $('#grid').innerHTML = books.length
+      ? '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">没有找到匹配的书籍</div><div class="empty-sub">换个关键词，或切换类别试试</div></div>'
+      : emptyHTML;
+    return;
+  }
+  $('#grid').innerHTML = list.map(cardHTML).join('');
+}
+function renderAll(){ renderStats(); renderTabs(); renderGrid(); refreshDatalist(); }
+
+/* ============ 弹窗 ============ */
+function openModal(m){ m.classList.add('show'); document.body.style.overflow = 'hidden'; }
+function closeModal(m){ m.classList.remove('show'); if (!document.querySelector('.modal.show')) document.body.style.overflow = ''; }
+function afterClose(m){ if (m.id === 'scanModal') stopScan(); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => {
+  const m = b.closest('.modal'); closeModal(m); afterClose(m);
+}));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
+  if (e.target === m) { closeModal(m); afterClose(m); }
+}));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal.show').forEach(m => { closeModal(m); afterClose(m); });
+});
+
+/* ============ 图片压缩 ============ */
+function compressImage(dataUrl, maxW){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.min(maxW, img.width || maxW);
+        const h = Math.max(1, Math.round((img.height || 1) * w / (img.width || 1)));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', 0.82));
+      } catch(e) { rej(e); }
+    };
+    img.onerror = rej;
+    img.src = dataUrl;
+  });
+}
+
+/* ============ 手动入库 / 编辑 ============ */
+let editingId = null;
+let editCover = null;
+function openAdd(){
+  editingId = null; editCover = null;
+  $('#editTitle').textContent = '➕ 手动入库';
+  $('#eName').value = ''; $('#eAuthor').value = ''; $('#eCat').value = '其他';
+  $('#eBarcode').value = ''; $('#eStock').value = '1'; $('#eNote').value = '';
+  $('#eCoverFile').value = '';
+  $('#eCoverImg').hidden = true; $('#uploadHint').hidden = false;
+  $('#btnSaveEdit').textContent = '💾 确认入库';
+  openModal($('#editModal'));
+}
+function openEdit(id){
+  const b = books.find(x => x.id === id); if (!b) return;
+  editingId = id; editCover = null;
+  $('#editTitle').textContent = '✏️ 编辑书籍';
+  $('#eName').value = b.name || ''; $('#eAuthor').value = b.author || '';
+  $('#eCat').value = b.category || '其他'; $('#eBarcode').value = b.barcode || '';
+  $('#eStock').value = b.stock || 0; $('#eNote').value = b.note || '';
+  $('#eCoverFile').value = '';
+  if (b.cover){ $('#eCoverImg').src = b.cover; $('#eCoverImg').hidden = false; $('#uploadHint').hidden = true; }
+  else { $('#eCoverImg').hidden = true; $('#uploadHint').hidden = false; }
+  $('#btnSaveEdit').textContent = '💾 保存修改';
+  openModal($('#editModal'));
+}
+$('#eCoverFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    editCover = await compressImage(dataUrl, 360);
+    $('#eCoverImg').src = editCover; $('#eCoverImg').hidden = false; $('#uploadHint').hidden = true;
+  } catch(err) { beepError(); toast('图片读取失败，请重试','err'); }
+});
+$('#btnSaveEdit').addEventListener('click', () => {
+  const name = $('#eName').value.trim();
+  if (!name) { beepError(); toast('书名不能为空','err'); $('#eName').focus(); return; }
+  const b = editingId ? books.find(x => x.id === editingId) : null;
+  const cover = editCover || (b && b.cover) || null;
+  if (!cover) { beepError(); toast('请先添加封面图片','err'); return; }
+  const barcode = $('#eBarcode').value.trim();
+  const category = $('#eCat').value.trim() || '其他';
+  const stock = Math.max(0, parseInt($('#eStock').value) || 0);
+  if (b){
+    Object.assign(b, { name, author: $('#eAuthor').value.trim(), category, barcode, isbn: extractIsbn(barcode), stock, note: $('#eNote').value.trim(), cover, updatedAt: Date.now() });
+    beepSuccess(); toast('✅《' + name + '》已更新');
+  } else {
+    books.push({ id: uid(), name, author: $('#eAuthor').value.trim(), category, barcode, isbn: extractIsbn(barcode), stock, note: $('#eNote').value.trim(), cover, addedAt: Date.now(), updatedAt: Date.now() });
+    beepSuccess(); toast('✅《' + name + '》入库成功！');
+  }
+  save(); renderAll(); closeModal($('#editModal'));
+});
+
+/* ============ 摄像头扫码 ============ */
+let detector = null;
+if ('BarcodeDetector' in window){ try { detector = new BarcodeDetector(); } catch(e) { detector = null; } }
+let stream = null, scanning = false, scanTimer = null, zxReader = null, zxControls = null;
+let lastCode = '', lastCodeTime = 0;
+let scanCover = null, scanIsbn = null;
+
+function captureFrame(){
+  const v = $('#video');
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+function setScanCover(src){
+  scanCover = src;
+  $('#fCoverImg').src = src; $('#fCoverImg').hidden = false; $('#coverEmpty').hidden = true;
+}
+function resetScanPanel(){
+  scanCover = null; scanIsbn = null;
+  $('#fBarcode').value = ''; $('#fName').value = ''; $('#fAuthor').value = '';
+  $('#fCat').value = '其他'; $('#fStock').value = '1'; $('#fNote').value = '';
+  $('#fCoverImg').hidden = true; $('#coverEmpty').hidden = false;
+}
+function fillScanPanel(o){
+  $('#fBarcode').value = o.barcode;
+  $('#fName').value = o.info ? (o.info.name || '') : '';
+  $('#fAuthor').value = o.info ? (o.info.author || '') : '';
+  $('#fCat').value = o.info ? (o.info.category || '其他') : '其他';
+  $('#fStock').value = '1'; $('#fNote').value = '';
+}
+function stopScan(){
+  scanning = false;
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  if (zxControls) { try { zxControls.stop(); } catch(e) {} zxControls = null; }
+  zxReader = null;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; $('#video').srcObject = null; }
+}
+async function initCamera(){
+  const video = $('#video'), status = $('#scanStatus');
+  status.textContent = '正在启动摄像头…';
+  try {
+    if (detector){
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+      scanning = true;
+      status.textContent = '✅ 摄像头已就绪，请将条码对准画面';
+      detectLoop();
+    } else if (window.ZXingBrowser || window.ZXing){
+      status.textContent = '正在启动备用识别引擎…';
+      const ZX = window.ZXingBrowser || window.ZXing;
+      zxReader = new ZX.BrowserMultiFormatReader();
+      const ctrl = zxReader.decodeFromVideoDevice(undefined, video, result => { if (result) onBarcode(result.getText()); });
+      if (ctrl && typeof ctrl.then === 'function') ctrl.then(c => { zxControls = c; }).catch(() => { status.textContent = '❌ 摄像头启动失败，请检查权限'; });
+      else zxControls = ctrl;
+      status.textContent = '✅ 备用引擎已就绪，请将条码对准画面';
+    } else {
+      status.textContent = '⚠️ 当前浏览器不支持条码识别：请改用 Chrome / Edge，或使用手动入库';
+    }
+  } catch(err) {
+    status.textContent = '❌ 无法访问摄像头：请允许摄像头权限后重试';
+    toast('无法访问摄像头，请检查权限','err');
+  }
+}
+async function detectLoop(){
+  if (!scanning) return;
+  if (!$('#scanModal').classList.contains('show')) { stopScan(); return; }
+  const video = $('#video');
+  if (video.readyState >= 2){
+    try {
+      const codes = await detector.detect(video);
+      if (codes && codes.length) onBarcode(codes[0].rawValue);
+    } catch(e) {}
+  }
+  scanTimer = setTimeout(detectLoop, 260);
+}
+async function startScan(){
+  openModal($('#scanModal'));
+  resetScanPanel();
+  if (!stream) await initCamera();
+  else { scanning = true; detectLoop(); }
+}
+async function onBarcode(v){
+  const now = Date.now();
+  if (v === lastCode && now - lastCodeTime < 2500) return;
+  lastCode = v; lastCodeTime = now;
+  if (!$('#scanModal').classList.contains('show')) return;
+  beepScan();
+  $('#scanStatus').textContent = '🔍 识别到 ' + v + '，正在查询书籍信息…';
+  const { isbn, info } = await lookupIsbn(v);
+  if (!$('#scanModal').classList.contains('show')) return;
+  scanIsbn = isbn;
+  const dup = books.find(b => (b.barcode && b.barcode === v) || (isbn && (b.isbn === isbn || b.barcode === isbn)));
+  if (dup){
+    dup.stock += 1; dup.updatedAt = now;
+    save(); beepSuccess(); renderAll();
+    toast('《' + dup.name + '》已在库中，库存 +1 → ' + dup.stock);
+    $('#scanStatus').textContent = '⏭ 该书籍已在库中，已自动 +1，可继续扫描下一本';
+    resetScanPanel();
+    return;
+  }
+  fillScanPanel({ barcode: v, isbn, info });
+  if (info && info.cover){
+    setScanCover(info.cover);
+    $('#scanStatus').textContent = '✅ 已找到书籍信息，请核对后点击「确认入库」';
+  } else {
+    $('#scanStatus').textContent = info
+      ? '已识别条码（无封面信息），已抓拍画面作为封面'
+      : '⚠️ 未查询到书籍信息（可能离线）：请手动填写书名，已抓拍画面作为封面';
+    const video = $('#video');
+    if (video.readyState >= 2) setScanCover(await compressImage(captureFrame(), 300));
+  }
+}
+$('#btnSaveScan').addEventListener('click', () => {
+  const name = $('#fName').value.trim();
+  if (!name) { beepError(); toast('请先填写书名','err'); $('#fName').focus(); return; }
+  const barcode = $('#fBarcode').value.trim();
+  books.push({
+    id: uid(), name,
+    author: $('#fAuthor').value.trim(),
+    category: $('#fCat').value.trim() || '其他',
+    stock: Math.max(0, parseInt($('#fStock').value) || 0),
+    note: $('#fNote').value.trim(),
+    cover: scanCover, barcode, isbn: scanIsbn,
+    addedAt: Date.now(), updatedAt: Date.now()
+  });
+  save(); beepSuccess(); renderAll();
+  toast('✅《' + name + '》入库成功！');
+  resetScanPanel();
+  lastCodeTime = Date.now();
+  $('#scanStatus').textContent = '📚 入库成功！请继续扫描下一本…';
+});
+$('#btnRecapture').addEventListener('click', async () => {
+  const video = $('#video');
+  if (video.readyState >= 2) { setScanCover(await compressImage(captureFrame(), 300)); toast('已抓拍当前画面'); }
+  else toast('画面未就绪','err');
+});
+
+/* ============ 删除 ============ */
+let pendingDelId = null;
+function askDelete(b){
+  pendingDelId = b.id;
+  $('#confirmText').textContent = '确定要删除《' + b.name + '》吗？该操作不可恢复。';
+  openModal($('#confirmModal'));
+}
+$('#btnConfirmDel').addEventListener('click', () => {
+  if (!pendingDelId) return;
+  const b = books.find(x => x.id === pendingDelId); pendingDelId = null;
+  if (b) { books = books.filter(x => x.id !== b.id); save(); beepDel(); toast('已删除《' + b.name + '》'); renderAll(); }
+  closeModal($('#confirmModal'));
+});
+
+/* ============ 其它交互 ============ */
+$('#btnAdd').addEventListener('click', openAdd);
+$('#btnScan').addEventListener('click', startScan);
+$('#txtSearch').addEventListener('input', e => { filter.q = e.target.value; renderGrid(); });
+$('#selSort').addEventListener('change', e => { filter.sort = e.target.value; renderGrid(); });
+$('#catTabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  filter.cat = t.dataset.cat; renderTabs(); renderGrid();
+});
+$('#grid').addEventListener('click', e => {
+  if (e.target.closest('#emptyScan')) { startScan(); return; }
+  if (e.target.closest('#emptyAdd')) { openAdd(); return; }
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const card = e.target.closest('.card');
+  const b = books.find(x => x.id === (card && card.dataset.id));
+  if (!b) return;
+  const act = btn.dataset.act;
+  if (act === 'inc') { b.stock++; b.updatedAt = Date.now(); save(); renderAll(); }
+  else if (act === 'dec') { b.stock = Math.max(0, b.stock - 1); b.updatedAt = Date.now(); save(); renderAll(); }
+  else if (act === 'edit') { openEdit(b.id); }
+  else if (act === 'del') { askDelete(b); }
+});
+$('#btnSound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
+  $('#btnSound').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) beepSuccess();
+});
+
+/* ============ 启动 ============ */
+$('#btnSound').textContent = soundOn ? '🔊' : '🔇';
+$('#btnBindData').addEventListener('click', bindDataFile);
+$('#btnExport').addEventListener('click', exportData);
+$('#btnImport').addEventListener('click', () => $('#fileImport').click());
+renderAll();
+updateStorageUI();
+autoBind().then(() => renderAll());
+</script>
+</body>
+</html>
